@@ -19,6 +19,8 @@ use App\Http\Controllers\RiwayatPemesananController;
 use App\Http\Controllers\PesertaDashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminLaporanController;
+use App\Http\Controllers\PesertaProfilController;
+use App\Http\Controllers\AdminTransaksiController;
 
 // ==========================================
 // HALAMAN PENGUNJUNG
@@ -57,7 +59,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.process');
 
-    
+
     // Lupa Password
     Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
         ->name('password.request');
@@ -90,10 +92,13 @@ Route::middleware('auth')->group(function () {
     // KHUSUS ADMIN
     // ======================================
 
-    Route::middleware('role:admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
 
-       Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
-        ->name('admin.dashboard');
+         Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('admin.dashboard');
+
+         Route::get('/admin/analitik', [AdminDashboardController::class, 'analitik'])
+         ->name('admin.analitik');
 
 
         // Kelola Acara
@@ -111,6 +116,8 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/admin/event/{id}', [EventController::class, 'update'])
             ->name('admin.event.update');
+            Route::patch('/admin/event/{id}/publish', [EventController::class, 'publish'])
+    ->name('admin.event.publish');
         Route::delete('/admin/event/{id}', [EventController::class, 'destroy'])
              ->name('admin.event.destroy');
         Route::delete('/admin/event/image/{imageId}', [EventController::class, 'destroyImage'])
@@ -139,10 +146,23 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/admin/pengguna/{user}', [UserController::class, 'destroy'])
             ->name('admin.pengguna.destroy');
+        // Kelola Transaksi Terpadu
+        Route::get('/admin/transaksi', [AdminTransaksiController::class, 'index'])
+            ->name('admin.transaksi.index');
+        Route::get('/admin/transaksi/acara/{eventId}', [AdminTransaksiController::class, 'show'])
+    ->name('admin.transaksi.event');
+
+        Route::patch(
+        '/admin/event/{id}/cancel',
+        [EventController::class, 'cancel']
+    )->name('admin.event.cancel');
 
         // Kelola Pemesanan
         Route::get('/admin/pemesanan', [AdminPemesananController::class, 'index'])
             ->name('admin.pemesanan.index');
+
+        Route::get('/admin/pemesanan/acara/{eventId}', [AdminPemesananController::class, 'byEvent'])
+            ->name('admin.pemesanan.event');
 
         Route::get('/admin/pemesanan/{id}', [AdminPemesananController::class, 'show'])
             ->name('admin.pemesanan.show');
@@ -150,18 +170,24 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/pembayaran', [AdminPembayaranController::class, 'index'])
             ->name('admin.pembayaran.index');
 
+        Route::get('/admin/pembayaran/acara/{eventId}', [AdminPembayaranController::class, 'byEvent'])
+            ->name('admin.pembayaran.event');
+
         Route::get('/admin/pembayaran/{id}', [AdminPembayaranController::class, 'show'])
-            ->name('admin.pembayaran.show');  
-        // Kelola Tiket
+            ->name('admin.pembayaran.show');
+        // Kelola Data Tiket
         Route::get('/admin/tiket', [AdminTiketController::class, 'index'])
-            ->name('admin.tiket.index');   
-            
+            ->name('admin.tiket.index');
+
+        Route::get('/admin/tiket/acara/{eventId}', [AdminTiketController::class, 'byEvent'])
+            ->name('admin.tiket.event');
+
         // Laporan Transaksi
             Route::get('/admin/laporan', [AdminLaporanController::class, 'index'])
                 ->name('admin.laporan.index');
 
-            Route::get('/admin/laporan/export', [AdminLaporanController::class, 'export'])
-                ->name('admin.laporan.export');
+            Route::get('/admin/laporan/pdf', [AdminLaporanController::class, 'cetakPdf'])
+            ->name('admin.laporan.pdf');
 
         // Kelola Jenis Tiket
         Route::get('/admin/jenis-tiket', [JenisTiketController::class, 'index'])
@@ -189,6 +215,13 @@ Route::middleware('auth')->group(function () {
     // ======================================
 
     Route::middleware('role:peserta')->group(function () {
+
+        // Profil Peserta
+     Route::get('/peserta/profil', [PesertaProfilController::class, 'index'])
+            ->name('peserta.profil');
+
+    Route::put('/peserta/profil', [PesertaProfilController::class, 'update'])
+        ->name('peserta.profil.update');
 
         // Dashboard Peserta
         Route::get('/peserta/dashboard', [PesertaDashboardController::class, 'index'])

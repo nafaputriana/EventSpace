@@ -7,194 +7,355 @@
 
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: #F1F5F9;
-            color: #1e293b;
-            padding: 30px;
+            color: #1E293B;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+            min-height: 100vh;
         }
 
-        h1 {
-            color: #1F3A8A;
-            margin-bottom: 8px;
+        .header {
+            margin-bottom: 28px;
+            padding-bottom: 22px;
+            border-bottom: 2px solid #FBCFE8;
         }
 
-        .subtitle {
-            color: #64748b;
-            margin-bottom: 25px;
+        .header-label {
+            display: inline-block;
+            background: #FFE4E6;
+            color: #E11D48;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 29px;
+            color: #1E3A8A;
+            margin-bottom: 9px;
+        }
+
+        .header p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .card {
             background: white;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(15,23,42,0.05);
+            border: 1px solid #E2E8F0;
+        }
+
+        .card-heading {
+            border-left: 5px solid #E11D48;
+            padding-left: 13px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading h3 {
+            color: #1E3A8A;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .card-heading p {
+            font-size: 13px;
+            color: #64748B;
         }
 
         .filter {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
-        input, select, button {
-            padding: 10px 14px;
-            border: 1px solid #cbd5e1;
+        .filter input,
+        .filter select {
+            padding: 11px 13px;
+            border: 1px solid #CBD5E1;
             border-radius: 7px;
-            font-size: 14px;
+            font-size: 13px;
+            background: white;
+            color: #334155;
         }
 
-        input {
+        .filter input {
             flex: 1;
             min-width: 220px;
         }
 
-        button {
-            background: #1F3A8A;
+        .btn-search {
+            padding: 11px 18px;
+            background: #E11D48;
             color: white;
             border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
         }
 
-        .reset {
-            background: #64748b;
-            color: white;
+        .btn-search:hover {
+            background: #BE123C;
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            background: #E2E8F0;
+            color: #334155;
             text-decoration: none;
-            padding: 10px 14px;
             border-radius: 7px;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-reset:hover {
+            background: #CBD5E1;
         }
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 950px;
+            min-width: 850px;
         }
 
         th, td {
-            padding: 13px 12px;
+            padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
+            white-space: nowrap;
         }
 
         th {
             background: #F1F5F9;
             color: #334155;
+            font-weight: bold;
         }
 
-        .status {
+        tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .event-name {
+            color: #1E3A8A;
+            font-weight: bold;
+        }
+
+        .count {
             display: inline-block;
-            padding: 5px 9px;
+            background: #DBEAFE;
+            color: #1E40AF;
+            padding: 5px 10px;
             border-radius: 20px;
             font-size: 12px;
-            background: #e2e8f0;
-            color: #334155;
-        }
-
-        .success {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .pending {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .late, .expire {
-            background: #fee2e2;
-            color: #991b1b;
+            font-weight: bold;
         }
 
         .detail {
             display: inline-block;
-            background: #1F3A8A;
             color: white;
+            background: #E11D48;
             text-decoration: none;
-            padding: 7px 11px;
+            font-weight: bold;
+            padding: 8px 13px;
             border-radius: 6px;
             font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .detail:hover {
+            background: #BE123C;
         }
 
         .empty {
             text-align: center;
-            padding: 25px;
-            color: #64748b;
+            padding: 28px;
+            color: #64748B;
+        }
+
+        /* PAGINATION */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .pagination-info {
+            color: #64748B;
+            font-size: 13px;
         }
 
         .pagination {
-            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pagination a,
+        .pagination span {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 48px;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            background: white;
+            color: #334155;
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .pagination a:hover {
+            border-color: #1E3A8A;
+            color: #1E3A8A;
+        }
+
+        .pagination .active {
+            background: #1E3A8A;
+            border-color: #1E3A8A;
+            color: white;
+            font-weight: bold;
+        }
+
+        .pagination .disabled {
+            background: #F8FAFC;
+            color: #CBD5E1;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                margin-left: 0;
+            }
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 15px;
+            .main {
+                padding: 20px 14px;
+            }
+
+            .header h1 {
+                font-size: 23px;
             }
 
             .card {
-                padding: 15px;
+                padding: 18px;
+            }
+
+            .filter {
+                flex-direction: column;
+            }
+
+            .filter input,
+            .filter select,
+            .btn-search,
+            .btn-reset {
+                width: 100%;
+            }
+
+            .pagination-wrapper {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+                gap: 6px;
             }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
 
-    <h1>Data Pembayaran</h1>
-    <p class="subtitle">
-        Kelola dan pantau transaksi pembayaran tiket EventSpace.
-    </p>
+@include('admin.partials.sidebar')
 
-    <div class="card">
+<main class="main">
 
-        <form action="{{ route('admin.pembayaran.index') }}"
-              method="GET"
-              class="filter">
+    <header class="header">
+        <div class="header-label">TRANSAKSI EVENTSPACE</div>
+        <h1>Data Pembayaran</h1>
+        <p>Kelola dan pantau transaksi pembayaran berdasarkan masing-masing acara.</p>
+    </header>
 
+    <section class="card">
+
+        <div class="card-heading">
+            <h3>Daftar Acara</h3>
+            <p>Pilih acara untuk melihat seluruh transaksi pembayarannya.</p>
+        </div>
+
+        <form
+            action="{{ route('admin.pembayaran.index') }}"
+            method="GET"
+            class="filter"
+        >
             <input
                 type="text"
                 name="search"
-                placeholder="Cari ID transaksi Midtrans..."
+                placeholder="Cari nama acara..."
                 value="{{ request('search') }}"
             >
 
             <select name="status">
-                <option value="">Semua Status</option>
-                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>
-                    Pending
+                <option value="">Semua Status Acara</option>
+                <option value="draft" @selected(request('status') == 'draft')>
+                    Draft
                 </option>
-                <option value="success" {{ request('status') == 'success' ? 'selected' : '' }}>
-                    Success
+                <option value="published" @selected(request('status') == 'published')>
+                    Published
                 </option>
-                <option value="late" {{ request('status') == 'late' ? 'selected' : '' }}>
-                    Late
-                </option>
-                <option value="expire" {{ request('status') == 'expire' ? 'selected' : '' }}>
-                    Expire
+                <option value="cancelled" @selected(request('status') == 'cancelled')>
+                    Cancelled
                 </option>
             </select>
 
-            <button type="submit">Cari / Filter</button>
+            <button type="submit" class="btn-search">
+                Cari / Filter
+            </button>
 
-            <a href="{{ route('admin.pembayaran.index') }}"
-               class="reset">Reset</a>
+            <a
+                href="{{ route('admin.pembayaran.index') }}"
+                class="btn-reset"
+            >
+                Reset
+            </a>
         </form>
 
         <div class="table-wrapper">
@@ -202,66 +363,54 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>ID Transaksi</th>
-                        <th>Peserta</th>
-                        <th>Acara</th>
-                        <th>Metode</th>
-                        <th>Jumlah</th>
-                        <th>Status</th>
-                        <th>Waktu Pembayaran</th>
+                        <th>Nama Acara</th>
+                        <th>Tanggal Acara</th>
+                        <th>Lokasi</th>
+                        <th>Jumlah Transaksi</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    @forelse ($pembayaran as $item)
+                    @forelse ($events as $event)
                         <tr>
-                            <td>{{ $loop->iteration + ($pembayaran->currentPage() - 1) * $pembayaran->perPage() }}</td>
-
                             <td>
-                                {{ $item->order_id_midtrans }}
+                                {{ $events->firstItem() + $loop->index }}
+                            </td>
+
+                            <td class="event-name">
+                                {{ $event->nama_event }}
                             </td>
 
                             <td>
-                                {{ $item->pemesanan->nama_peserta ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $item->pemesanan->nama_event ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ strtoupper($item->metode_pembayaran ?? '-') }}
-                            </td>
-
-                            <td>
-                                Rp{{ number_format($item->jumlah_pembayaran, 0, ',', '.') }}
-                            </td>
-
-                            <td>
-                                <span class="status {{ $item->status_pembayaran }}">
-                                    {{ ucfirst($item->status_pembayaran) }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $item->waktu_pembayaran
-                                    ? $item->waktu_pembayaran->format('d-m-Y H:i')
+                                {{ $event->tanggal_event
+                                    ? \Carbon\Carbon::parse($event->tanggal_event)->format('d-m-Y')
                                     : '-' }}
                             </td>
 
                             <td>
+                                {{ $event->lokasi ?? '-' }}
+                            </td>
+
+                            <td>
+                                <span class="count">
+                                    {{ $event->jumlah_transaksi }} transaksi
+                                </span>
+                            </td>
+
+                            <td>
                                 <a
-                                    href="{{ route('admin.pembayaran.show', $item->id) }}"
-                                    class="detail">
-                                    Detail
+                                    href="{{ route('admin.pembayaran.event', $event->id) }}"
+                                    class="detail"
+                                >
+                                    Lihat Pembayaran
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="empty">
-                                Belum ada data pembayaran.
+                            <td colspan="6" class="empty">
+                                Belum ada acara yang tersedia.
                             </td>
                         </tr>
                     @endforelse
@@ -269,11 +418,61 @@
             </table>
         </div>
 
-        <div class="pagination">
-            {{ $pembayaran->links() }}
-        </div>
+        @if ($events->total() > 0)
+            <div class="pagination-wrapper">
 
-    </div>
-</div>
+                <div class="pagination-info">
+                    Menampilkan {{ $events->firstItem() }}
+                    sampai {{ $events->lastItem() }}
+                    dari {{ $events->total() }} acara
+                </div>
+
+                @if ($events->hasPages())
+                    <div class="pagination">
+
+                        @if ($events->onFirstPage())
+                            <span class="disabled">‹ Sebelumnya</span>
+                        @else
+                            <a href="{{ $events->previousPageUrl() }}">
+                                ‹ Sebelumnya
+                            </a>
+                        @endif
+
+                        @for ($page = 1; $page <= $events->lastPage(); $page++)
+                            @if (
+                                $page == 1 ||
+                                $page == $events->lastPage() ||
+                                abs($page - $events->currentPage()) <= 1
+                            )
+                                @if ($page == $events->currentPage())
+                                    <span class="active">{{ $page }}</span>
+                                @else
+                                    <a href="{{ $events->url($page) }}">
+                                        {{ $page }}
+                                    </a>
+                                @endif
+                            @elseif (abs($page - $events->currentPage()) == 2)
+                                <span>...</span>
+                            @endif
+                        @endfor
+
+                        @if ($events->hasMorePages())
+                            <a href="{{ $events->nextPageUrl() }}">
+                                Berikutnya ›
+                            </a>
+                        @else
+                            <span class="disabled">Berikutnya ›</span>
+                        @endif
+
+                    </div>
+                @endif
+
+            </div>
+        @endif
+
+    </section>
+
+</main>
+
 </body>
 </html>

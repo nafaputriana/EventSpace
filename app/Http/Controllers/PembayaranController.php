@@ -7,6 +7,7 @@ use App\Models\Pemesanan;
 use App\Models\JenisTiket;
 use App\Models\Tiket;
 use App\Models\Notifikasi;
+use App\Services\RefundService;
 use Carbon\Carbon;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
@@ -20,12 +21,12 @@ use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Transaction;
 use Throwable;
-use Illuminate\Support\Facades\Cache;
 
 class PembayaranController extends Controller
 {
-    public function __construct()
-    {
+    public function __construct(
+        private RefundService $refundService
+    ) {
         Config::$serverKey = config('services.midtrans.server_key');
         Config::$clientKey = config('services.midtrans.client_key');
         Config::$isProduction = (bool) config('services.midtrans.is_production');
@@ -33,33 +34,35 @@ class PembayaranController extends Controller
         Config::$is3ds = true;
     }
 
-    /**
-     * Memeriksa keaslian notifikasi Midtrans.
-     */
-    private function verifikasiSignature(array $data): bool
-    {
-        $serverKey = config('services.midtrans.server_key');
 
-        if (
-            empty($serverKey) ||
-            empty($data['order_id']) ||
-            empty($data['status_code']) ||
-            !isset($data['gross_amount']) ||
-            empty($data['signature_key'])
-        ) {
-            return false;
-        }
+/**
+ * Memeriksa keaslian notifikasi Midtrans.
+ */
+private function verifikasiSignature(array $data): bool
+{
+    $signatureKey = config('services.midtrans.signature_key');
 
-        $signature = hash(
-            'sha512',
-            $data['order_id'] .
-            $data['status_code'] .
-            $data['gross_amount'] .
-            $serverKey
-        );
-
-        return hash_equals($signature, $data['signature_key']);
+    if (
+        empty($signatureKey) ||
+        empty($data['order_id']) ||
+        empty($data['status_code']) ||
+        !isset($data['gross_amount']) ||
+        empty($data['signature_key'])
+    ) {
+        return false;
     }
+
+    $signature = hash(
+        'sha512',
+        $data['order_id'] .
+        $data['status_code'] .
+        $data['gross_amount'] .
+        $signatureKey
+    );
+
+    return hash_equals($signature, $data['signature_key']);
+}
+
 
     /**
      * Mengubah settlement_time GMT+7 menjadi UTC.
@@ -70,7 +73,7 @@ class PembayaranController extends Controller
 
         if (empty($settlementTime)) {
             $status = Transaction::status($data['order_id']);
-            $statusData = json_decode(json_encode($status), true) ?? [];
+            $statusData = $this->responseToArray($status);
             $settlementTime = $statusData['settlement_time'] ?? null;
         }
 
@@ -88,18 +91,6 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Membuat refund_key yang konsisten untuk satu transaksi.
-     */
-    private function refundKey(Pembayaran $pembayaran): string
-    {
-        return 'EVSREF-' . substr(
-            hash('sha256', $pembayaran->order_id_midtrans),
-            0,
-            24
-        );
-    }
-
-    /**
      * Mengubah respons SDK Midtrans menjadi array.
      */
     private function responseToArray($response): array
@@ -108,21 +99,7 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Mencari refund berdasarkan refund_key milik EventSpace.
-     */
-    private function cariRefund(array $refunds, string $refundKey): ?array
-    {
-        foreach ($refunds as $refund) {
-            if (($refund['refund_key'] ?? null) === $refundKey) {
-                return $refund;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Mengembalikan kuota pemesanan.
+     * Mengembalikan kuota tiket setelah pemesanan dibatalkan.
      */
     private function kembalikanKuota(Pemesanan $pemesanan): void
     {
@@ -238,7 +215,6 @@ class PembayaranController extends Controller
 
             foreach ($namaPemegang as $nama) {
                 $kodeTiket = 'EVT-' . Str::upper(Str::random(20));
-
                 $qrPath = $this->buatQrCode($kodeTiket);
 
                 Tiket::create([
@@ -272,232 +248,12 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Memperbarui status refund berdasarkan data Status API Midtrans.
-     *
-     * Refund hanya dinyatakan berhasil jika:
-     * - refund_key cocok;
-     * - bank_confirmed_at tersedia;
-     * - nominal refund mencakup seluruh pembayaran.
-     */
-   
-private function perbaruiStatusRefund(
-    Pembayaran $pembayaran,
-    array $refunds
-): bool {
-    $refundKey = $this->refundKey($pembayaran);
-    $refund = $this->cariRefund($refunds, $refundKey);
-
-    if ($refund === null) {
-        return false;
-    }
-
-    if (
-        !isset($refund['refund_amount']) ||
-        !is_numeric($refund['refund_amount'])
-    ) {
-        throw new \RuntimeException(
-            'Nominal refund dari Midtrans tidak valid.'
-        );
-    }
-
-    $jumlahRefund = (float) $refund['refund_amount'];
-    $jumlahSeharusnya = (float) $pembayaran->jumlah_pembayaran;
-    $bankConfirmedAt = $refund['bank_confirmed_at'] ?? null;
-
-    if ($jumlahRefund < 0 || $jumlahSeharusnya <= 0) {
-        throw new \RuntimeException(
-            'Nominal refund atau pembayaran tidak valid.'
-        );
-    }
-
-    $refundPenuh = $jumlahRefund >= $jumlahSeharusnya;
-    $sudahDikonfirmasi = is_string($bankConfirmedAt)
-        && trim($bankConfirmedAt) !== '';
-
-    $dataUpdate = [
-        'status_refund' => $refundPenuh && $sudahDikonfirmasi
-            ? 'success'
-            : 'pending',
-        'jumlah_refund' => $jumlahRefund,
-        'refund_id_midtrans' =>
-            $refund['refund_chargeback_id']
-            ?? $pembayaran->refund_id_midtrans,
-    ];
-
-    if ($sudahDikonfirmasi) {
-        $dataUpdate['waktu_refund'] = Carbon::parse(
-            $bankConfirmedAt,
-            'Asia/Jakarta'
-        )->utc();
-    }
-
-    DB::transaction(function () use (
-        $pembayaran,
-        $dataUpdate
-    ) {
-        $pembayaranTerkunci = Pembayaran::whereKey($pembayaran->id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        if (
-            $pembayaranTerkunci->status_refund === 'success' &&
-            $dataUpdate['status_refund'] !== 'success'
-        ) {
-            return;
-        }
-
-        $pembayaranTerkunci->update($dataUpdate);
-    });
-
-    if (!$refundPenuh) {
-        Log::warning('Nominal refund belum mencakup seluruh pembayaran.', [
-            'order_id' => $pembayaran->order_id_midtrans,
-            'jumlah_refund' => $jumlahRefund,
-            'jumlah_seharusnya' => $jumlahSeharusnya,
-        ]);
-    }
-
-    return true;
-}
-
-
-    /**
-     * Mengajukan atau memeriksa ulang refund Midtrans.
-     *
-     * Jika refund sudah tercatat di Midtrans, sistem tidak mengirim
-     * permintaan refund kedua. Jika belum tercatat, sistem mengajukannya
-     * menggunakan refund_key yang sama.
-     */
-
-private function ajukanRefund(Pembayaran $pembayaran): void
-{
-    $refundKey = $this->refundKey($pembayaran);
-    $lockKey = 'eventspace:midtrans-refund:' . $refundKey;
-
-    try {
-        Cache::lock($lockKey, 600)->block(15, function () use (
-            $pembayaran,
-            $refundKey
-        ) {
-            $pembayaran = Pembayaran::findOrFail($pembayaran->id);
-
-            if ($pembayaran->status_refund === 'success') {
-                return;
-            }
-
-            $statusMidtrans = Transaction::status(
-                $pembayaran->order_id_midtrans
-            );
-
-            $statusData = $this->responseToArray($statusMidtrans);
-            $refunds = $statusData['refunds'] ?? [];
-
-            if (!is_array($refunds)) {
-                throw new \RuntimeException(
-                    'Format daftar refund dari Midtrans tidak valid.'
-                );
-            }
-
-            if ($this->perbaruiStatusRefund($pembayaran, $refunds)) {
-                Log::info('Refund sudah tercatat di Midtrans.', [
-                    'order_id' => $pembayaran->order_id_midtrans,
-                    'refund_key' => $refundKey,
-                    'status_refund' => Pembayaran::find($pembayaran->id)?->status_refund,
-                ]);
-
-                return;
-            }
-
-            $pembayaran->refresh();
-
-            if ($pembayaran->status_refund === 'success') {
-                return;
-            }
-
-            $response = Transaction::refund(
-                $pembayaran->order_id_midtrans,
-                [
-                    'refund_key' => $refundKey,
-                    'amount' => (float) $pembayaran->jumlah_pembayaran,
-                    'reason' => 'Pemesanan EventSpace tidak dapat dipenuhi.',
-                ]
-            );
-
-            $responseData = $this->responseToArray($response);
-
-            if ((string) ($responseData['status_code'] ?? '') !== '200') {
-                throw new \RuntimeException(
-                    'Midtrans belum mengonfirmasi penerimaan permintaan refund.'
-                );
-            }
-
-            DB::transaction(function () use ($pembayaran, $responseData) {
-                $pembayaranTerkunci = Pembayaran::whereKey($pembayaran->id)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                if ($pembayaranTerkunci->status_refund === 'success') {
-                    return;
-                }
-
-                $pembayaranTerkunci->update([
-                    'status_refund' => 'pending',
-                    'refund_id_midtrans' =>
-                        $responseData['refund_chargeback_id']
-                        ?? $responseData['refund_id']
-                        ?? $pembayaranTerkunci->refund_id_midtrans,
-                    'respons_midtrans' => array_merge(
-                        $pembayaranTerkunci->respons_midtrans ?? [],
-                        ['refund_response' => $responseData]
-                    ),
-                ]);
-            });
-
-            Log::info('Permintaan refund dikirim ke Midtrans.', [
-                'order_id' => $pembayaran->order_id_midtrans,
-                'refund_key' => $refundKey,
-            ]);
-        });
-
-    } catch (Throwable $e) {
-        try {
-            DB::transaction(function () use ($pembayaran) {
-                $pembayaranTerkunci = Pembayaran::whereKey($pembayaran->id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (
-                    $pembayaranTerkunci &&
-                    $pembayaranTerkunci->status_refund !== 'success'
-                ) {
-                    $pembayaranTerkunci->update([
-                        'status_refund' => 'processing',
-                    ]);
-                }
-            });
-        } catch (Throwable $updateError) {
-            Log::error('Gagal memperbarui status refund setelah kendala.', [
-                'order_id' => $pembayaran->order_id_midtrans,
-                'error' => $updateError->getMessage(),
-            ]);
-        }
-
-        Log::error('Pemeriksaan atau pengajuan refund mengalami kendala.', [
-            'order_id' => $pembayaran->order_id_midtrans,
-            'error' => $e->getMessage(),
-        ]);
-
-        throw $e;
-    }
-}
-
-
-    /**
      * Memproses notifikasi pembayaran dari Midtrans.
      */
     public function handleNotification(Request $request)
     {
         $data = $request->all();
+
 
         if (!$this->verifikasiSignature($data)) {
             Log::warning('Signature notifikasi Midtrans tidak valid.');
@@ -535,6 +291,20 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                 ], 404);
             }
 
+            /*
+             * Data simulasi tidak diproses melalui webhook Midtrans.
+             */
+            if ($this->refundService->isSimulasi($pembayaranAwal)) {
+                Log::warning(
+                    'Webhook Midtrans diabaikan untuk pembayaran simulasi.',
+                    ['order_id' => $orderId]
+                );
+
+                return response()->json([
+                    'message' => 'Simulation payment ignored.',
+                ], 200);
+            }
+
             $settlementAt = null;
 
             if ($transactionStatus === 'settlement') {
@@ -543,8 +313,6 @@ private function ajukanRefund(Pembayaran $pembayaran): void
 
             /*
              * Untuk notifikasi refund, ambil data terbaru dari Status API.
-             * Jika pengambilan gagal, exception akan menghasilkan HTTP 500
-             * agar notifikasi dapat dicoba kembali.
              */
             $refundsMidtrans = [];
 
@@ -556,6 +324,12 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                 $statusRefund = Transaction::status($orderId);
                 $statusRefundData = $this->responseToArray($statusRefund);
                 $refundsMidtrans = $statusRefundData['refunds'] ?? [];
+
+                if (!is_array($refundsMidtrans)) {
+                    throw new \RuntimeException(
+                        'Format daftar refund dari Midtrans tidak valid.'
+                    );
+                }
             }
 
             $hasil = DB::transaction(function () use (
@@ -566,7 +340,6 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                 $settlementAt,
                 $refundsMidtrans
             ) {
-                // Kunci pemesanan dan pembayaran dengan urutan konsisten.
                 $pemesanan = Pemesanan::whereKey(
                     $pembayaranAwal->pemesanan_id
                 )->lockForUpdate()->firstOrFail();
@@ -575,31 +348,22 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     $pembayaranAwal->id
                 )->lockForUpdate()->firstOrFail();
 
-                // Pastikan nominal transaksi tersedia dan valid.
-                    if (
-                        !isset($data['gross_amount']) ||
-                        !is_numeric($data['gross_amount']) ||
-                        (float) $data['gross_amount'] <= 0
-                    ) {
-                        throw new \RuntimeException(
-                            'Nominal pembayaran dari Midtrans tidak valid.'
-                        );
-                    }
-
-                    // Pastikan nominal transaksi sesuai dengan database.
-                    $nominalMidtrans = (int) round(
-                        (float) $data['gross_amount'] * 100
+                /*
+                 * Validasi nominal transaksi.
+                 */
+                if (
+                    !isset($data['gross_amount']) ||
+                    !is_numeric($data['gross_amount']) ||
+                    (float) $data['gross_amount'] <= 0
+                ) {
+                    throw new \RuntimeException(
+                        'Nominal pembayaran dari Midtrans tidak valid.'
                     );
+                }
 
-                    $nominalDatabase = (int) round(
-                        (float) $pembayaran->jumlah_pembayaran * 100
-                    );
-
-                    if ($nominalMidtrans !== $nominalDatabase) {
-                        throw new \RuntimeException(
-                            'Nominal pembayaran Midtrans tidak sesuai.'
-                        );
-                    }
+                $nominalMidtrans = (int) round(
+                    (float) $data['gross_amount'] * 100
+                );
 
                 $nominalDatabase = (int) round(
                     (float) $pembayaran->jumlah_pembayaran * 100
@@ -611,7 +375,9 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     );
                 }
 
-                // Simpan informasi notifikasi.
+                /*
+                 * Simpan informasi notifikasi Midtrans.
+                 */
                 $pembayaran->update([
                     'transaction_id_midtrans' =>
                         $data['transaction_id']
@@ -620,37 +386,38 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     'respons_midtrans' => $data,
                 ]);
 
-       
-        /*
-        * Notifikasi refund.
-        * Status refund diperbarui berdasarkan data Status API Midtrans.
-        */
-        if (in_array(
-            $transactionStatus,
-            ['refund', 'partial_refund'],
-            true
-        )) {
-            $refundDitemukan = $this->perbaruiStatusRefund(
-                $pembayaran,
-                $refundsMidtrans
-            );
+                /*
+                 * Proses notifikasi refund.
+                 */
+                if (in_array(
+                    $transactionStatus,
+                    ['refund', 'partial_refund'],
+                    true
+                )) {
+                    $refundDitemukan = $this->refundService
+                        ->perbaruiStatusRefund(
+                            $pembayaran,
+                            $refundsMidtrans
+                        );
 
-            if (!$refundDitemukan) {
-                Log::warning(
-                    'Notifikasi refund diterima, tetapi refund_key EventSpace belum ditemukan.',
-                    [
-                        'order_id' => $orderId,
-                        'pembayaran_id' => $pembayaran->id,
-                    ]
-                );
-            }
+                    if (!$refundDitemukan) {
+                        Log::warning(
+                            'Notifikasi refund diterima, tetapi refund_key EventSpace belum ditemukan.',
+                            [
+                                'order_id' => $orderId,
+                                'pembayaran_id' => $pembayaran->id,
+                            ]
+                        );
+                    }
 
-            return [
-                'action' => 'done',
-            ];
-        }
+                    return [
+                        'action' => 'done',
+                    ];
+                }
 
-                // Cegah notifikasi berulang menerbitkan tiket lagi.
+                /*
+                 * Cegah notifikasi berulang menerbitkan tiket lagi.
+                 */
                 if (
                     $pembayaran->status_pembayaran === 'success' &&
                     $pemesanan->status === 'dibayar'
@@ -660,25 +427,23 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     ];
                 }
 
-                // Transaksi masih menunggu pembayaran.
+                /*
+                 * Transaksi masih menunggu pembayaran.
+                 */
                 if ($transactionStatus === 'pending') {
                     return [
                         'action' => 'done',
                     ];
                 }
 
-                 
-                // Transaksi ditolak, dibatalkan, atau kedaluwarsa.
+                /*
+                 * Transaksi ditolak, dibatalkan, atau kedaluwarsa.
+                 */
                 if (in_array(
                     $transactionStatus,
                     ['deny', 'cancel', 'expire'],
                     true
                 )) {
-                    /*
-                     * Notifikasi ini hanya boleh mengubah status jika
-                     * pemesanan dan pembayaran masih pending.
-                     * Abaikan notifikasi lama jika status sudah berubah.
-                     */
                     if (
                         $pemesanan->status !== 'pending' ||
                         $pembayaran->status_pembayaran !== 'pending'
@@ -717,15 +482,18 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     ];
                 }
 
-
-                // EventSpace saat ini memproses pembayaran settlement.
+                /*
+                 * EventSpace memproses pembayaran settlement.
+                 */
                 if ($transactionStatus !== 'settlement') {
                     return [
                         'action' => 'done',
                     ];
                 }
 
-                // Jangan menerbitkan tiket jika refund sudah berhasil.
+                /*
+                 * Jangan menerbitkan tiket jika refund sudah berhasil.
+                 */
                 if ($pembayaran->status_refund === 'success') {
                     if (in_array(
                         $pemesanan->status,
@@ -757,17 +525,19 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                 }
 
                 /*
-                 * Jika Midtrans menyertakan fraud_status, hanya nilai
-                 * ACCEPT yang boleh melanjutkan penerbitan e-ticket.
+                 * Jika fraud_status tersedia, hanya ACCEPT yang dilanjutkan.
                  */
                 if (
                     isset($data['fraud_status']) &&
                     strtolower((string) $data['fraud_status']) !== 'accept'
                 ) {
-                    Log::warning('Settlement belum memenuhi pemeriksaan fraud.', [
-                        'order_id' => $orderId,
-                        'fraud_status' => $data['fraud_status'],
-                    ]);
+                    Log::warning(
+                        'Settlement belum memenuhi pemeriksaan fraud.',
+                        [
+                            'order_id' => $orderId,
+                            'fraud_status' => $data['fraud_status'],
+                        ]
+                    );
 
                     return [
                         'action' => 'done',
@@ -783,8 +553,8 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     ->lessThanOrEqualTo($batasWaktu);
 
                 /*
-                 * Pembayaran terlambat atau pemesanan telah dibatalkan.
-                 * Tidak menerbitkan tiket dan mengajukan refund.
+                 * Pembayaran terlambat atau pemesanan sudah dibatalkan.
+                 * Tiket tidak diterbitkan dan refund diajukan.
                  */
                 if (
                     !$settlementSebelumTenggat ||
@@ -823,7 +593,7 @@ private function ajukanRefund(Pembayaran $pembayaran): void
 
                 /*
                  * Settlement terjadi sebelum tenggat, tetapi scheduler
-                 * sudah mengembalikan kuota. Coba ambil kuota kembali.
+                 * sudah mengembalikan kuota. Ambil kuota kembali.
                  */
                 if ($pemesanan->status === 'kedaluwarsa') {
                     $berhasil = $this->ambilKembaliKuota($pemesanan);
@@ -845,23 +615,25 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                         ];
                     }
                 } elseif ($pemesanan->status !== 'pending') {
-                $pemesanan->update([
-                    'status' => 'terlambat',
-                ]);
+                    $pemesanan->update([
+                        'status' => 'terlambat',
+                    ]);
 
-                $pembayaran->update([
-                    'status_pembayaran' => 'late',
-                    'status_refund' => 'processing',
-                    'waktu_pembayaran' => $settlementAt,
-                ]);
+                    $pembayaran->update([
+                        'status_pembayaran' => 'late',
+                        'status_refund' => 'processing',
+                        'waktu_pembayaran' => $settlementAt,
+                    ]);
 
-                return [
-                    'action' => 'refund',
-                    'pembayaran_id' => $pembayaran->id,
-                ];
-            }
+                    return [
+                        'action' => 'refund',
+                        'pembayaran_id' => $pembayaran->id,
+                    ];
+                }
 
-                // Periksa jumlah tiket yang sudah diterbitkan.
+                /*
+                 * Periksa jumlah tiket yang sudah diterbitkan.
+                 */
                 $pemesanan->load('detailPemesanan');
 
                 $jumlahSeharusnya = $pemesanan->detailPemesanan
@@ -887,7 +659,9 @@ private function ajukanRefund(Pembayaran $pembayaran): void
                     $this->terbitkanTiket($pemesanan);
                 }
 
-                // Tandai pemesanan berhasil.
+                /*
+                 * Tandai pemesanan berhasil.
+                 */
                 $pemesanan->update([
                     'status' => 'dibayar',
                 ]);
@@ -910,15 +684,17 @@ private function ajukanRefund(Pembayaran $pembayaran): void
             });
 
             /*
-             * Refund diproses di luar transaksi database.
-             * Jika gagal, exception menghasilkan HTTP 500.
+             * Refund dijalankan di luar transaksi database.
              */
             if ($hasil['action'] === 'refund') {
                 $pembayaran = Pembayaran::findOrFail(
                     $hasil['pembayaran_id']
                 );
 
-                $this->ajukanRefund($pembayaran);
+                $this->refundService->ajukanRefund(
+                    $pembayaran,
+                    'Pembayaran terlambat atau pemesanan tidak dapat dipenuhi.'
+                );
             }
 
             Log::info('Notifikasi Midtrans selesai diproses.', [

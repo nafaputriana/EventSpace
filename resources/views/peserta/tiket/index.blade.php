@@ -1,127 +1,234 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Ticket Saya - EventSpace</title>
+    <title>E-Tiket Saya - EventSpace</title>
 
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
+            font-family: Arial, Helvetica, sans-serif;
             background: #F1F5F9;
             color: #1E293B;
         }
 
-        nav {
-            background: white;
-            padding: 18px 7%;
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #1E3A8A;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 3px 0 12px rgba(15,23,42,0.12);
+        }
+
+        .brand {
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 23px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            flex-shrink: 0;
+        }
+
+        .brand svg {
+            width: 30px;
+            height: 38px;
+            flex-shrink: 0;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .menu {
+            padding: 18px 13px;
+            flex: 1;
+        }
+
+        .menu-title {
+            color: #FDA4AF;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1.2px;
+            padding: 19px 14px 7px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 11px 14px;
+            margin: 4px 0;
+            color: #DBEAFE;
+            text-decoration: none;
+            font-size: 13px;
+            border-radius: 7px;
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .menu a.active {
+            background: #E11D48;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(225,29,72,0.25);
+        }
+
+        .menu-icon {
+            display: inline-block;
+            width: 20px;
+            text-align: center;
+            margin-right: 4px;
+        }
+
+        .sidebar-bottom {
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            flex-shrink: 0;
+        }
+
+        .sidebar-bottom button {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #FDA4AF;
+            border-radius: 8px;
+            background: transparent;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sidebar-bottom button:hover {
+            background: #E11D48;
+            border-color: #E11D48;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #E2E8F0;
+            gap: 15px;
+            margin-bottom: 30px;
         }
 
-        .logo {
-            color: #1E3A8A;
-            font-size: 23px;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .nav-link {
-            color: #1E3A8A;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .container {
-            max-width: 1050px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .heading {
-            margin-bottom: 25px;
-        }
-
-        .heading h1 {
+        .topbar h1 {
             color: #1E3A8A;
             font-size: 28px;
             margin-bottom: 8px;
         }
 
-        .heading p {
+        .topbar p {
             color: #64748B;
-            line-height: 1.5;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .user-badge {
+            background: white;
+            color: #1E3A8A;
+            padding: 11px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 3px 12px rgba(15,23,42,0.05);
         }
 
         .ticket-card {
             background: white;
             border: 1px solid #E2E8F0;
-            border-radius: 12px;
+            border-radius: 16px;
             margin-bottom: 22px;
             overflow: hidden;
+            box-shadow: 0 5px 18px rgba(15,23,42,0.05);
         }
 
         .ticket-header {
-            background: #1E3A8A;
+            background: linear-gradient(110deg, #1E3A8A, #294DA6);
             color: white;
-            padding: 16px 22px;
+            padding: 19px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            border-left: 5px solid #E11D48;
         }
 
         .ticket-header h2 {
             font-size: 17px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .status {
             background: #DCFCE7;
             color: #166534;
-            padding: 6px 12px;
+            padding: 7px 13px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
+            white-space: nowrap;
         }
 
         .ticket-content {
             display: flex;
             justify-content: space-between;
             gap: 25px;
-            padding: 25px;
+            padding: 27px;
         }
 
         .ticket-info {
             flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 25px;
+            min-width: 0;
         }
 
         .info-group {
-            margin-bottom: 17px;
+            min-width: 0;
         }
 
         .info-group small {
             display: block;
             color: #64748B;
-            margin-bottom: 5px;
+            margin-bottom: 7px;
+            font-size: 12px;
         }
 
         .info-group strong {
             color: #1E293B;
-            font-size: 15px;
+            font-size: 14px;
+            line-height: 1.6;
             overflow-wrap: anywhere;
         }
 
         .qr-section {
-            width: 190px;
+            width: 205px;
             flex-shrink: 0;
             text-align: center;
             border-left: 1px dashed #CBD5E1;
@@ -129,60 +236,121 @@
         }
 
         .qr-section img {
-            width: 145px;
-            height: 145px;
+            width: 150px;
+            height: 150px;
             object-fit: contain;
             margin: 10px auto;
+            display: block;
         }
 
         .qr-section p {
             color: #64748B;
             font-size: 12px;
-            line-height: 1.5;
+            line-height: 1.6;
         }
 
         .ticket-code {
             color: #1E3A8A;
             font-weight: bold;
             font-size: 13px;
-            margin-top: 8px;
+            margin-top: 9px;
             overflow-wrap: anywhere;
         }
 
         .empty-state {
             background: white;
             border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 55px 20px;
+            border-radius: 16px;
+            padding: 55px 25px;
             text-align: center;
+            box-shadow: 0 5px 18px rgba(15,23,42,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .empty-state::before {
+            content: "";
+            display: block;
+            width: 75px;
+            height: 5px;
+            background: linear-gradient(90deg, #1E3A8A, #E11D48);
+            border-radius: 10px;
+            margin: -55px auto 35px;
+        }
+
+        .empty-icon {
+            width: 85px;
+            height: 85px;
+            border-radius: 22px;
+            background: #EFF6FF;
+            color: #1E3A8A;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin: 0 auto 23px;
         }
 
         .empty-state h2 {
             color: #1E3A8A;
-            margin-bottom: 10px;
+            font-size: 23px;
+            margin-bottom: 12px;
         }
 
         .empty-state p {
             color: #64748B;
-            line-height: 1.6;
+            line-height: 1.7;
+            font-size: 14px;
+            max-width: 620px;
+            margin: 0 auto;
         }
 
         .back-button {
             display: inline-block;
-            margin-top: 22px;
-            background: #1E3A8A;
+            margin-top: 24px;
+            background: #E11D48;
             color: white;
-            padding: 11px 20px;
-            border-radius: 7px;
+            padding: 13px 22px;
+            border-radius: 8px;
             text-decoration: none;
             font-weight: bold;
+            font-size: 13px;
+            transition: 0.2s;
         }
 
         .back-button:hover {
-            background: #172554;
+            background: #BE123C;
+            transform: translateY(-2px);
         }
 
-        @media (max-width: 650px) {
+        .dashboard-button {
+            display: inline-block;
+            margin-top: 8px;
+            background: white;
+            color: #1E3A8A;
+            padding: 12px 19px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .dashboard-button:hover {
+            background: #EFF6FF;
+            border-color: #1E3A8A;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                padding: 30px 25px;
+            }
+
             .ticket-content {
                 flex-direction: column;
             }
@@ -193,14 +361,77 @@
                 border-top: 1px dashed #CBD5E1;
                 padding: 20px 0 0;
             }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                position: relative;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                padding: 10px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu a {
+                margin: 0;
+            }
+
+            .sidebar-bottom {
+                padding: 10px 15px;
+            }
+
+            .sidebar-bottom form {
+                max-width: 180px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+
+            .user-badge {
+                display: none;
+            }
 
             .ticket-header {
                 align-items: flex-start;
                 flex-direction: column;
             }
 
-            nav {
-                padding: 16px 5%;
+            .ticket-content {
+                padding: 20px;
+            }
+
+            .ticket-info {
+                grid-template-columns: 1fr;
+            }
+
+            .empty-state {
+                padding: 45px 18px;
+            }
+
+            .empty-state h2 {
+                font-size: 20px;
             }
         }
 
@@ -209,12 +440,16 @@
                 background: white;
             }
 
-            nav, .back-button {
+            .sidebar,
+            .topbar,
+            .dashboard-button,
+            .back-button {
                 display: none;
             }
 
-            .container {
-                margin: 10px auto;
+            .main {
+                margin: 0;
+                padding: 0;
             }
 
             .ticket-card {
@@ -226,139 +461,174 @@
 
 <body>
 
-<nav>
-    <a href="{{ route('home') }}" class="logo">EventSpace</a>
-
-    <a href="{{ route('peserta.dashboard') }}" class="nav-link">
-        Dashboard
-    </a>
-</nav>
-
-<div class="container">
-
-    <div class="heading">
-        <h1>E-Ticket Saya</h1>
-        <p>
-            Berikut adalah daftar tiket acara yang sudah berhasil diterbitkan
-            setelah pembayaran berhasil.
-        </p>
-    </div>
-
-    @forelse ($tikets as $tiket)
-        @php
-            $detail = $tiket->detailPemesanan;
-            $pemesanan = $detail?->pemesanan;
-        @endphp
-
-        <div class="ticket-card">
-
-            <div class="ticket-header">
-                <h2>{{ $pemesanan->nama_event ?? 'Acara EventSpace' }}</h2>
-
-                <span class="status">
-                    {{ ucfirst($tiket->status) }}
-                </span>
-            </div>
-
-            <div class="ticket-content">
-
-                <div class="ticket-info">
-
-                    <div class="info-group">
-                        <small>Nama Pemegang Tiket</small>
-                        <strong>{{ $tiket->nama_pemegang }}</strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Jenis Tiket</small>
-                        <strong>{{ $detail->nama_tiket ?? '-' }}</strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Tanggal Acara</small>
-                        <strong>
-                            {{ $pemesanan?->tanggal_event
-                                ? \Carbon\Carbon::parse($pemesanan->tanggal_event)->translatedFormat('d F Y')
-                                : '-' }}
-                        </strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Waktu Acara</small>
-                        <strong>
-                            {{ $pemesanan->waktu_mulai ?? '-' }}
-                            -
-                            {{ $pemesanan->waktu_selesai ?? '-' }}
-                        </strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Lokasi</small>
-                        <strong>{{ $pemesanan->lokasi_event ?? '-' }}</strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Kode Pemesanan</small>
-                        <strong>{{ $pemesanan->kode_pemesanan ?? '-' }}</strong>
-                    </div>
-
-                    <div class="info-group">
-                        <small>Kode Tiket</small>
-                        <strong>{{ $tiket->kode_tiket }}</strong>
-                    </div>
-
-                </div>
-
-                <div class="qr-section">
-
-                    @if ($tiket->qr_code_path)
-                        <img
-                            src="{{ asset('storage/' . $tiket->qr_code_path) }}"
-                            alt="QR Code Tiket"
-                        >
-                    @else
-                        <p>QR Code belum tersedia.</p>
-                    @endif
-
-                    <p>Tunjukkan QR Code ini sebagai identitas tiket Anda.</p>
-
-                    <div class="ticket-code">
-                        {{ $tiket->kode_tiket }}
-                    </div>
-
-                </div>
-
-            </div>
+    <aside class="sidebar">
+        <div class="brand">
+            <svg viewBox="0 0 48 58" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 55 C19 47 4 31 4 20 A20 20 0 1 1 44 20 C44 31 29 47 24 55Z" fill="white"/>
+                <circle cx="24" cy="20" r="12" fill="#1E3A8A"/>
+                <path d="M24 12 L26.5 17.5 L32.5 18.2 L28 22.3 L29.2 28.2 L24 25.2 L18.8 28.2 L20 22.3 L15.5 18.2 L21.5 17.5Z" fill="#E11D48"/>
+            </svg>
+            <h2>EventSpace</h2>
         </div>
 
-    @empty
+        <nav class="menu">
+            <div class="menu-title">MENU UTAMA</div>
 
-        <div class="empty-state">
-            <h2>Belum Ada E-Ticket</h2>
-
-            <p>
-                Anda belum memiliki tiket yang berhasil diterbitkan.
-                Setelah pembayaran berhasil, e-ticket akan muncul di halaman ini.
-            </p>
-
-            <a href="{{ route('home') }}" class="back-button">
-                Jelajahi Acara
+            <a href="{{ route('peserta.dashboard') }}">
+                <span class="menu-icon">⌂</span> Beranda
             </a>
+
+            <a href="{{ route('peserta.profil') }}">
+                <span class="menu-icon">♙</span> Profil Saya
+            </a>
+
+            <a href="{{ route('peserta.tiket.index') }}" class="active">
+                <span class="menu-icon">▣</span> E-Tiket Saya
+            </a>
+
+            <a href="{{ route('peserta.pemesanan.riwayat') }}">
+                <span class="menu-icon">◷</span> Riwayat Pemesanan
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit">↪ &nbsp; Keluar</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>E-Tiket Saya</h1>
+                <p>Daftar tiket acara yang berhasil diterbitkan setelah pembayaran berhasil.</p>
+            </div>
+
+            <div class="user-badge">
+                {{ Auth::user()->name }}
+            </div>
         </div>
 
-    @endforelse
+        @forelse ($tikets as $tiket)
+            @php
+                $detail = $tiket->detailPemesanan;
+                $pemesanan = $detail?->pemesanan;
+            @endphp
 
-    @if ($tikets->hasPages())
-        <div style="margin-top: 20px;">
-            {{ $tikets->links() }}
-        </div>
-    @endif
+            <div class="ticket-card">
 
-    <a href="{{ route('peserta.dashboard') }}" class="back-button">
-        Kembali ke Dashboard
-    </a>
+                <div class="ticket-header">
+                    <h2>{{ $pemesanan->nama_event ?? 'Acara EventSpace' }}</h2>
 
-</div>
+                    <span class="status">
+                        {{ ucfirst($tiket->status) }}
+                    </span>
+                </div>
+
+                <div class="ticket-content">
+
+                    <div class="ticket-info">
+
+                        <div class="info-group">
+                            <small>Nama Pemegang Tiket</small>
+                            <strong>{{ $tiket->nama_pemegang }}</strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Jenis Tiket</small>
+                            <strong>{{ $detail->nama_tiket ?? '-' }}</strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Tanggal Acara</small>
+                            <strong>
+                                {{ $pemesanan?->tanggal_event
+                                    ? \Carbon\Carbon::parse($pemesanan->tanggal_event)->translatedFormat('d F Y')
+                                    : '-' }}
+                            </strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Waktu Acara</small>
+                            <strong>
+                                {{ $pemesanan->waktu_mulai ?? '-' }}
+                                -
+                                {{ $pemesanan->waktu_selesai ?? '-' }}
+                            </strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Lokasi</small>
+                            <strong>{{ $pemesanan->lokasi_event ?? '-' }}</strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Kode Pemesanan</small>
+                            <strong>{{ $pemesanan->kode_pemesanan ?? '-' }}</strong>
+                        </div>
+
+                        <div class="info-group">
+                            <small>Kode Tiket</small>
+                            <strong>{{ $tiket->kode_tiket }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="qr-section">
+
+                        @if ($tiket->qr_code_path)
+                            <img
+                                src="{{ asset('storage/' . $tiket->qr_code_path) }}"
+                                alt="QR Code Tiket"
+                            >
+                        @else
+                            <p>QR Code belum tersedia.</p>
+                        @endif
+
+                        <p>Tunjukkan QR Code ini sebagai identitas tiket Anda.</p>
+
+                        <div class="ticket-code">
+                            {{ $tiket->kode_tiket }}
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        @empty
+
+            <div class="empty-state">
+                <div class="empty-icon">▤</div>
+
+                <h2>Belum Ada E-Tiket</h2>
+
+                <p>
+                    Anda belum memiliki tiket yang berhasil diterbitkan.
+                    Setelah pembayaran berhasil, e-tiket akan muncul di halaman ini.
+                </p>
+
+                <a href="{{ route('home') }}" class="back-button">
+                    Jelajahi Acara
+                </a>
+            </div>
+
+        @endforelse
+
+        @if ($tikets->hasPages())
+            <div class="pagination">
+                {{ $tikets->links() }}
+            </div>
+        @endif
+
+        <a href="{{ route('peserta.dashboard') }}" class="dashboard-button">
+            ← Kembali ke Dashboard
+        </a>
+
+    </main>
 
 </body>
 </html>

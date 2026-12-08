@@ -3,272 +3,438 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Kategori - EventSpace</title>
+    <title>Kelola Kategori | EventSpace</title>
 
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
+            font-family: Arial, Helvetica, sans-serif;
             background: #F1F5F9;
             color: #1E293B;
         }
 
-        .sidebar {
-            position: fixed;
-            width: 245px;
-            height: 100vh;
-            background: #1E3A8A;
-            padding: 30px 20px;
-            color: white;
-            overflow-y: auto;
-        }
-
-        .brand {
-            font-size: 25px;
-            font-weight: bold;
-            margin-bottom: 45px;
-        }
-
-        .menu-title {
-            font-size: 12px;
-            color: #CBD5E1;
-            margin: 25px 0 12px;
-            text-transform: uppercase;
-        }
-
-        .menu a {
-            display: block;
-            color: white;
-            text-decoration: none;
-            padding: 13px 14px;
-            margin-bottom: 7px;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .menu a.active,
-        .menu a:hover {
-            background: rgba(255,255,255,0.16);
-        }
-
-        .logout {
-            margin-top: 25px;
-        }
-
-        .logout button {
-            width: 100%;
-            padding: 12px;
-            background: #E11D48;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
         .main {
             margin-left: 245px;
-            padding: 35px;
-            min-width: 0;
+            padding: 32px;
+            min-height: 100vh;
         }
 
         .header {
-            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .header-label {
+            display: inline-block;
+            background: #FFE4E6;
+            color: #E11D48;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
         }
 
         .header h1 {
             color: #1E3A8A;
-            font-size: 27px;
+            font-size: 28px;
             margin-bottom: 8px;
         }
 
         .header p {
             color: #64748B;
             font-size: 14px;
+            line-height: 1.6;
         }
 
-        .card {
-            background: white;
-            padding: 28px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
-        }
-
-        .card h3 {
-            color: #1E3A8A;
-            font-size: 19px;
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 17px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 12px;
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 17px;
             border: 1px solid #CBD5E1;
-            border-radius: 7px;
-            font-size: 14px;
+            border-radius: 8px;
+            background: white;
+            color: #1E3A8A;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+            white-space: nowrap;
         }
 
-        input:focus, textarea:focus {
-            outline: none;
+        .back-button:hover {
+            background: #EFF6FF;
             border-color: #1E3A8A;
         }
 
-        textarea {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        button {
-            border: none;
-            border-radius: 7px;
-            padding: 11px 18px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .btn-primary {
-            background: #1E3A8A;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #172554;
-        }
-
-        .btn-delete {
-            background: #FEE2E2;
-            color: #B91C1C;
-        }
-
-        .btn-edit {
-            background: #DBEAFE;
-            color: #1D4ED8;
+        .alert {
+            padding: 14px 17px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .alert-success {
             background: #DCFCE7;
             color: #166534;
-            padding: 13px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            border-left: 4px solid #16A34A;
         }
 
         .alert-error {
-            background: #FEE2E2;
-            color: #B91C1C;
-            padding: 13px;
+            background: #FFE4E6;
+            color: #BE123C;
+            border-left: 4px solid #E11D48;
+        }
+
+        .alert ul {
+            margin: 8px 0 0 18px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+        }
+
+        .card-heading {
+            border-left: 5px solid #E11D48;
+            padding-left: 13px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading h2 {
+            color: #1E3A8A;
+            font-size: 19px;
+            margin-bottom: 6px;
+        }
+
+        .card-heading p {
+            color: #64748B;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #334155;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            display: block;
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #CBD5E1;
             border-radius: 8px;
-            margin-bottom: 20px;
+            background: white;
+            color: #334155;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #1E3A8A;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.08);
+        }
+
+        .form-group textarea {
+            min-height: 95px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .field-error {
+            color: #E11D48;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #1E3A8A;
+            color: white;
+            border: none;
+            padding: 12px 19px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #E11D48;
         }
 
         .table-wrapper {
+            width: 100%;
             overflow-x: auto;
+            border: 1px solid #E2E8F0;
+            border-radius: 9px;
         }
 
         table {
             width: 100%;
-            min-width: 650px;
             border-collapse: collapse;
+            min-width: 600px;
         }
 
-        th, td {
-            padding: 14px;
-            border-bottom: 1px solid #E2E8F0;
-            text-align: left;
-            font-size: 14px;
+        thead {
+            background: #1E3A8A;
+            color: white;
         }
 
         th {
-            background: #F8FAFC;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
             color: #475569;
+            vertical-align: middle;
+            line-height: 1.5;
         }
 
-        .actions {
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #FFF8F9;
+        }
+
+        .category-name {
+            color: #1E3A8A;
+            font-weight: bold;
+        }
+
+        .description-text {
+            max-width: 350px;
+            overflow-wrap: anywhere;
+        }
+
+        .action-buttons {
             display: flex;
-            gap: 7px;
             align-items: center;
+            gap: 7px;
+            white-space: nowrap;
         }
 
-        .pagination {
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            background: #DBEAFE;
+            color: #1D4ED8;
+            border: none;
+        }
+
+        .btn-edit:hover {
+            background: #BFDBFE;
+        }
+
+        .btn-delete {
+            background: #FFE4E6;
+            color: #BE123C;
+            border: none;
+        }
+
+        .btn-delete:hover {
+            background: #FECDD3;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .pagination-wrapper {
             margin-top: 20px;
         }
 
-        #editCard {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: calc(50% + 122px);
-            transform: translate(-50%, -50%);
-            width: min(500px, calc(100% - 40px));
-            max-height: 85vh;
-            overflow-y: auto;
-            z-index: 100;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        .pagination-wrapper nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .edit-overlay {
+        .pagination-wrapper nav > div:last-child {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pagination-wrapper a,
+        .pagination-wrapper span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            min-height: 34px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .pagination-wrapper a {
+            background: white;
+            color: #1E3A8A;
+            border: 1px solid #E2E8F0;
+        }
+
+        .pagination-wrapper a:hover {
+            background: #EFF6FF;
+        }
+
+        .pagination-wrapper span[aria-current="page"] span {
+            background: #1E3A8A;
+            color: white;
+        }
+
+        .pagination-wrapper svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* POPUP EDIT */
+        .overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15,23,42,0.45);
-            z-index: 99;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 100;
+        }
+
+        .edit-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100% - 30px);
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            z-index: 101;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .btn-cancel {
             background: #E2E8F0;
-            color: #334155;
-            margin-left: 5px;
+            color: #475569;
+            border: none;
+            padding: 12px 19px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-cancel:hover {
+            background: #CBD5E1;
         }
 
         @media (max-width: 900px) {
-            .sidebar {
-                width: 220px;
-            }
-
             .main {
                 margin-left: 220px;
+                padding: 24px 18px;
             }
 
-            #editCard {
-                left: 50%;
+            .card {
+                padding: 20px;
             }
         }
 
         @media (max-width: 600px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
             .main {
                 margin-left: 0;
-                padding: 20px;
+                padding: 20px 14px;
+            }
+
+            .header {
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .back-button {
+                width: 100%;
             }
 
             .card {
-                padding: 18px;
+                padding: 17px;
             }
 
-            #editCard {
-                left: 50%;
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+
+            .edit-card {
+                padding: 20px;
             }
         }
     </style>
@@ -276,97 +442,113 @@
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">EventSpace</div>
-
-    <nav class="menu">
-        <div class="menu-title">Menu Utama</div>
-
-        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-        <a href="{{ route('admin.event.index') }}">Kelola Acara</a>
-        <a href="{{ route('admin.kategori.index') }}" class="active">Kategori Acara</a>
-        <a href="#">Jenis Tiket</a>
-
-        <div class="menu-title">Transaksi</div>
-
-        <a href="#">Data Pemesanan</a>
-        <a href="#">Data Pembayaran</a>
-        <a href="#">Laporan</a>
-
-        <div class="menu-title">Pengaturan</div>
-
-        <a href="#">Data Peserta</a>
-    </nav>
-
-    <form action="{{ route('logout') }}" method="POST" class="logout">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
-</aside>
+@include('admin.partials.sidebar')
 
 <main class="main">
 
     <header class="header">
-        <h1>Kelola Kategori</h1>
-        <p>Kelola kategori acara yang tersedia di EventSpace.</p>
+        <div>
+            <div class="header-label">PENGELOLAAN EVENTSPACE</div>
+            <h1>Kelola Kategori Acara</h1>
+            <p>
+                Atur kategori untuk mengelompokkan acara
+                yang tersedia di EventSpace.
+            </p>
+        </div>
+
+        <a href="{{ route('admin.event.index') }}" class="back-button">
+            ← Kembali ke Manajemen Acara
+        </a>
     </header>
 
     @if(session('success'))
-        <div class="alert-success">
+        <div class="alert alert-success">
             {{ session('success') }}
         </div>
     @endif
 
-    @if($errors->any())
-        <div class="alert-error">
-            @foreach($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+    @if(session('error'))
+        <div class="alert alert-error">
+            {{ session('error') }}
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="alert alert-error">
+            <strong>Periksa kembali data yang dimasukkan:</strong>
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <!-- FORM TAMBAH KATEGORI -->
     <section class="card">
-        <h3>Tambah Kategori</h3>
+
+        <div class="card-heading">
+            <h2>Tambah Kategori</h2>
+            <p>Masukkan informasi kategori acara baru.</p>
+        </div>
 
         <form action="{{ route('admin.kategori.store') }}" method="POST">
             @csrf
 
             <div class="form-group">
-                <label>Nama Kategori</label>
+                <label for="nama_kategori">Nama Kategori</label>
+
                 <input
                     type="text"
+                    id="nama_kategori"
                     name="nama_kategori"
                     value="{{ old('nama_kategori') }}"
                     placeholder="Masukkan nama kategori"
                     required
                 >
+
+                @error('nama_kategori')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="form-group">
-                <label>Deskripsi</label>
+                <label for="deskripsi">Deskripsi</label>
+
                 <textarea
+                    id="deskripsi"
                     name="deskripsi"
                     placeholder="Masukkan deskripsi kategori"
                 >{{ old('deskripsi') }}</textarea>
+
+                @error('deskripsi')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <button type="submit" class="btn-primary">
                 Simpan Kategori
             </button>
         </form>
+
     </section>
 
+    <!-- DAFTAR KATEGORI -->
     <section class="card">
-        <h3>Daftar Kategori</h3>
+
+        <div class="card-heading">
+            <h2>Daftar Kategori</h2>
+            <p>Daftar kategori acara yang telah tersedia.</p>
+        </div>
 
         <div class="table-wrapper">
             <table>
                 <thead>
                     <tr>
-                        <th>No.</th>
+                        <th style="width: 60px;">No.</th>
                         <th>Nama Kategori</th>
                         <th>Deskripsi</th>
-                        <th>Aksi</th>
+                        <th style="width: 150px;">Aksi</th>
                     </tr>
                 </thead>
 
@@ -374,19 +556,32 @@
                     @forelse($kategori as $item)
                         <tr>
                             <td>
-                                {{ $loop->iteration + ($kategori->currentPage() - 1) * $kategori->perPage() }}
+                                {{ $kategori->firstItem() + $loop->index }}
                             </td>
 
-                            <td>{{ $item->nama_kategori }}</td>
-
-                            <td>{{ $item->deskripsi ?: '-' }}</td>
+                            <td>
+                                <span class="category-name">
+                                    {{ $item->nama_kategori }}
+                                </span>
+                            </td>
 
                             <td>
-                                <div class="actions">
+                                <div class="description-text">
+                                    {{ $item->deskripsi ?: '-' }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+
                                     <button
                                         type="button"
                                         class="btn-edit"
-                                        onclick="editKategori({{ $item->id }}, @js($item->nama_kategori), @js($item->deskripsi))"
+                                        onclick="editKategori(
+                                            {{ $item->id }},
+                                            {{ Js::from($item->nama_kategori) }},
+                                            {{ Js::from($item->deskripsi ?? '') }}
+                                        )"
                                     >
                                         Edit
                                     </button>
@@ -403,12 +598,13 @@
                                             Hapus
                                         </button>
                                     </form>
+
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" style="text-align:center;padding:25px;color:#64748B;">
+                            <td colspan="4" class="empty-state">
                                 Belum ada kategori acara.
                             </td>
                         </tr>
@@ -417,44 +613,67 @@
             </table>
         </div>
 
-        <div class="pagination">
-            {{ $kategori->links() }}
+        <div class="pagination-wrapper">
+            {{ $kategori->onEachSide(1)->links() }}
         </div>
+
     </section>
 
 </main>
 
-<div class="edit-overlay" id="editOverlay"></div>
+<!-- POPUP EDIT KATEGORI -->
+<div
+    class="overlay"
+    id="editOverlay"
+    onclick="tutupEdit()"
+></div>
 
-<section class="card" id="editCard">
-    <h3>Edit Kategori</h3>
+<section class="edit-card" id="editCard">
+
+    <div class="card-heading">
+        <h2>Edit Kategori</h2>
+        <p>Ubah informasi kategori acara.</p>
+    </div>
 
     <form id="editForm" method="POST">
         @csrf
         @method('PUT')
 
         <div class="form-group">
-            <label>Nama Kategori</label>
-            <input type="text" id="editNama" name="nama_kategori" required>
+            <label for="editNama">Nama Kategori</label>
+
+            <input
+                type="text"
+                id="editNama"
+                name="nama_kategori"
+                required
+            >
         </div>
 
         <div class="form-group">
-            <label>Deskripsi</label>
-            <textarea id="editDeskripsi" name="deskripsi"></textarea>
+            <label for="editDeskripsi">Deskripsi</label>
+
+            <textarea
+                id="editDeskripsi"
+                name="deskripsi"
+            ></textarea>
         </div>
 
-        <button type="submit" class="btn-primary">
-            Simpan Perubahan
-        </button>
+        <div class="edit-buttons">
+            <button type="submit" class="btn-primary">
+                Simpan Perubahan
+            </button>
 
-        <button
-            type="button"
-            class="btn-cancel"
-            onclick="tutupEdit()"
-        >
-            Batal
-        </button>
+            <button
+                type="button"
+                class="btn-cancel"
+                onclick="tutupEdit()"
+            >
+                Batal
+            </button>
+        </div>
     </form>
+
 </section>
 
 <script>

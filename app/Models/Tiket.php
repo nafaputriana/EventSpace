@@ -22,7 +22,7 @@ class Tiket extends Model
     ];
 
     public function detailPemesanan()
-    {
-        return $this->belongsTo(DetailPemesanan::class, 'detail_pemesanan_id');
-    }
+{
+    return $this->belongsTo(DetailPemesanan::class, 'detail_pemesanan_id');
+}
 }

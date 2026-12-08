@@ -3,67 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Pemesanan - EventSpace</title>
+    <title>Data Pemesanan | EventSpace</title>
+
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: #F1F5F9;
-            color: #1e293b;
-            padding: 30px;
+            color: #1E293B;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
+        .main {
+            margin-left: 245px;
+            padding: 32px;
+            min-height: 100vh;
         }
 
-        h1 {
-            color: #1F3A8A;
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            margin-bottom: 22px;
+            background: white;
+            color: #1E3A8A;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .back-link:hover {
+            background: #1E3A8A;
+            color: white;
+        }
+
+        .header {
+            margin-bottom: 25px;
+            padding-bottom: 22px;
+            border-bottom: 2px solid #FBCFE8;
+        }
+
+        .header-label {
+            display: inline-block;
+            background: #FFE4E6;
+            color: #E11D48;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #1E3A8A;
             margin-bottom: 8px;
         }
 
-        .subtitle {
-            color: #64748b;
-            margin-bottom: 25px;
+        .header p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .card {
             background: white;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(15,23,42,.05);
+            border: 1px solid #E2E8F0;
         }
 
-        .filter {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
+        .card-heading {
+            border-left: 5px solid #E11D48;
+            padding-left: 13px;
+            margin-bottom: 22px;
         }
 
-        input, select, button {
-            padding: 10px 14px;
-            border: 1px solid #cbd5e1;
+        .card-heading h3 {
+            color: #1E3A8A;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .card-heading p {
+            font-size: 13px;
+            color: #64748B;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(140px, 1fr)) auto auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 23px;
+            padding: 18px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            height: 39px;
+            padding: 0 10px;
+            border: 1px solid #CBD5E1;
             border-radius: 7px;
-            font-size: 14px;
+            background: white;
+            color: #334155;
+            font-size: 12px;
+            outline: none;
         }
 
-        input {
-            flex: 1;
-            min-width: 220px;
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #1E3A8A;
         }
 
-        button {
-            background: #1F3A8A;
-            color: white;
+        .btn {
+            height: 39px;
+            padding: 0 15px;
             border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .btn-filter {
+            background: #1E3A8A;
+            color: white;
+        }
+
+        .btn-filter:hover {
+            background: #172554;
+        }
+
+        .btn-reset {
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .btn-reset:hover {
+            background: #CBD5E1;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
         }
 
         table {
@@ -73,73 +185,248 @@
         }
 
         th, td {
-            padding: 13px 12px;
+            padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
         }
 
         th {
             background: #F1F5F9;
             color: #334155;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
-        .table-wrapper {
-            overflow-x: auto;
+        tbody tr:hover {
+            background: #F8FAFC;
         }
 
-        .status {
-            display: inline-block;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 12px;
-            background: #e2e8f0;
-            color: #334155;
+        .event-name {
+            color: #1E3A8A;
+            font-weight: bold;
+        }
+
+        .event-date {
+            color: #64748B;
+            white-space: nowrap;
+        }
+
+        .count {
+            font-weight: bold;
+            color: #1E3A8A;
+            white-space: nowrap;
+        }
+
+        .amount {
+            color: #1E3A8A;
+            font-weight: bold;
+            white-space: nowrap;
         }
 
         .detail {
-            color: #1F3A8A;
+            display: inline-block;
+            color: #E11D48;
             text-decoration: none;
             font-weight: bold;
+            padding: 8px 12px;
+            border: 1px solid #FDA4AF;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .detail:hover {
+            background: #E11D48;
+            color: white;
         }
 
         .empty {
             text-align: center;
-            padding: 25px;
-            color: #64748b;
+            padding: 35px;
+            color: #64748B;
+        }
+
+        .pagination-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .pagination-info {
+            color: #64748B;
+            font-size: 12px;
         }
 
         .pagination {
-            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .page-link {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 9px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            background: white;
+            color: #475569;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .page-link:hover {
+            border-color: #1E3A8A;
+            color: #1E3A8A;
+        }
+
+        .page-link.active {
+            background: #1E3A8A;
+            border-color: #1E3A8A;
+            color: white;
+            font-weight: bold;
+        }
+
+        .page-link.disabled {
+            color: #CBD5E1;
+            pointer-events: none;
+            background: #F8FAFC;
+        }
+
+        @media (max-width: 1100px) {
+            .filter-form {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 20px 14px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .pagination-area {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 </head>
+
 <body>
-<div class="container">
 
-    <h1>Kelola Pemesanan</h1>
-    <p class="subtitle">Daftar transaksi pemesanan tiket EventSpace.</p>
+@include('admin.partials.sidebar')
 
-    <div class="card">
+<main class="main">
 
-        <form action="{{ route('admin.pemesanan.index') }}" method="GET" class="filter">
-            <input
-                type="text"
-                name="search"
-                placeholder="Cari kode, peserta, atau acara..."
-                value="{{ request('search') }}"
-            >
+    <a href="{{ route('admin.dashboard') }}" class="back-link">
+        ← Kembali ke Dashboard
+    </a>
 
-            <select name="status">
-                <option value="">Semua Status</option>
-                @foreach (['pending', 'paid', 'cancelled', 'expired', 'refunded'] as $status)
-                    <option value="{{ $status }}" @selected(request('status') === $status)>
-                        {{ ucfirst($status) }}
+    <header class="header">
+        <div class="header-label">TRANSAKSI EVENTSPACE</div>
+        <h1>Data Pemesanan</h1>
+        <p>
+            Pilih acara untuk melihat daftar pemesanan tiket peserta
+            secara lebih terperinci.
+        </p>
+    </header>
+
+    <section class="card">
+
+        <div class="card-heading">
+            <h3>Daftar Acara</h3>
+            <p>
+                Cari dan saring acara sebelum melihat data pemesanannya.
+            </p>
+        </div>
+
+        <form action="{{ route('admin.pemesanan.index') }}"
+              method="GET"
+              class="filter-form">
+
+            <div class="filter-group">
+                <label for="search">Cari Nama Acara</label>
+                <input
+                    type="text"
+                    id="search"
+                    name="search"
+                    placeholder="Masukkan nama acara..."
+                    value="{{ request('search') }}"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="status">Status Acara</label>
+                <select name="status" id="status">
+                    <option value="">Semua Status</option>
+                    <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>
+                        Draft
                     </option>
-                @endforeach
-            </select>
+                    <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>
+                        Dipublikasikan
+                    </option>
+                    <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>
+                        Dibatalkan
+                    </option>
+                </select>
+            </div>
 
-            <button type="submit">Cari</button>
+            <div class="filter-group">
+                <label for="kategori_id">Kategori</label>
+                <select name="kategori_id" id="kategori_id">
+                    <option value="">Semua Kategori</option>
+                    @foreach ($kategoris as $kategori)
+                        <option
+                            value="{{ $kategori->id }}"
+                            {{ request('kategori_id') == $kategori->id ? 'selected' : '' }}
+                        >
+                            {{ $kategori->nama_kategori }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="sort">Urutan Acara</label>
+                <select name="sort" id="sort">
+                    <option value="terbaru" {{ request('sort', 'terbaru') == 'terbaru' ? 'selected' : '' }}>
+                        Terbaru
+                    </option>
+                    <option value="terlama" {{ request('sort') == 'terlama' ? 'selected' : '' }}>
+                        Terlama
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-filter">
+                Terapkan
+            </button>
+
+            <a href="{{ route('admin.pemesanan.index') }}" class="btn btn-reset">
+                Reset
+            </a>
+
         </form>
 
         <div class="table-wrapper">
@@ -147,41 +434,48 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>Kode Pemesanan</th>
-                        <th>Peserta</th>
                         <th>Nama Acara</th>
-                        <th>Total Harga</th>
-                        <th>Status Pemesanan</th>
+                        <th>Tanggal Acara</th>
+                        <th>Jumlah Pemesanan</th>
+                        <th>Total Nilai Pemesanan</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    @forelse ($pemesanan as $item)
+                    @forelse ($events as $event)
                         <tr>
-                            <td>{{ $pemesanan->firstItem() + $loop->index }}</td>
-                            <td>{{ $item->kode_pemesanan }}</td>
-                            <td>{{ $item->nama_peserta }}</td>
-                            <td>{{ $item->nama_event }}</td>
-                            <td>Rp{{ number_format($item->total_harga, 0, ',', '.') }}</td>
+                            <td>{{ $events->firstItem() + $loop->index }}</td>
+
                             <td>
-                                <span class="status">
-                                    {{ ucfirst($item->status) }}
-                                </span>
+                                <div class="event-name">
+                                    {{ $event->nama_event }}
+                                </div>
                             </td>
+
+                            <td class="event-date">
+                                {{ \Carbon\Carbon::parse($event->tanggal_event)->translatedFormat('d F Y') }}
+                            </td>
+
+                            <td class="count">
+                                {{ $event->pemesanan_count }} pemesanan
+                            </td>
+
+                            <td class="amount">
+                                Rp{{ number_format($event->pemesanan_sum_total_harga ?? 0, 0, ',', '.') }}
+                            </td>
+
                             <td>
-                                <a
-                                    class="detail"
-                                    href="{{ route('admin.pemesanan.show', $item->id) }}"
-                                >
-                                    Detail
+                                <a href="{{ route('admin.pemesanan.event', $event->id) }}"
+                                   class="detail">
+                                    Lihat Pemesanan
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="empty">
-                                Belum ada data pemesanan.
+                            <td colspan="6" class="empty">
+                                Tidak ada acara yang sesuai dengan filter.
                             </td>
                         </tr>
                     @endforelse
@@ -189,11 +483,51 @@
             </table>
         </div>
 
-        <div class="pagination">
-            {{ $pemesanan->links() }}
+        <div class="pagination-area">
+
+            <div class="pagination-info">
+                @if ($events->total() > 0)
+                    Menampilkan {{ $events->firstItem() }}
+                    sampai {{ $events->lastItem() }}
+                    dari {{ $events->total() }} acara
+                @else
+                    Tidak ada data acara
+                @endif
+            </div>
+
+            @if ($events->hasPages())
+                <div class="pagination">
+
+                    <a href="{{ $events->previousPageUrl() ?? '#' }}"
+                       class="page-link {{ $events->onFirstPage() ? 'disabled' : '' }}">
+                        ‹ Sebelumnya
+                    </a>
+
+                    @php
+                        $startPage = max(1, $events->currentPage() - 2);
+                        $endPage = min($events->lastPage(), $events->currentPage() + 2);
+                    @endphp
+
+                    @for ($page = $startPage; $page <= $endPage; $page++)
+                        <a href="{{ $events->url($page) }}"
+                           class="page-link {{ $events->currentPage() == $page ? 'active' : '' }}">
+                            {{ $page }}
+                        </a>
+                    @endfor
+
+                    <a href="{{ $events->nextPageUrl() ?? '#' }}"
+                       class="page-link {{ !$events->hasMorePages() ? 'disabled' : '' }}">
+                        Berikutnya ›
+                    </a>
+
+                </div>
+            @endif
+
         </div>
 
-    </div>
-</div>
+    </section>
+
+</main>
+
 </body>
 </html>

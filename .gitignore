@@ -29,3 +29,6 @@ Homestead.yaml
 Thumbs.db
 /backup/
 *.bak
+/database/seeders/EventSpaceSimulationSeeder.php.backup
+/resources/views/event/index_backup.blade.php
+/audit-eventspace.txt

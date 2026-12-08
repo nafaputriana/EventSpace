@@ -23,6 +23,11 @@ class Pemesanan extends Model
         'waktu_kedaluwarsa',
     ];
 
+    protected $casts = [
+        'tanggal_event' => 'date',
+        'waktu_kedaluwarsa' => 'datetime',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');

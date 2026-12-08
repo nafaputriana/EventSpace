@@ -13,48 +13,87 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: #F1F5F9;
-            color: #1e293b;
-            padding: 30px;
+            color: #1E293B;
         }
 
-        .container {
-            max-width: 950px;
-            margin: auto;
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+            min-height: 100vh;
         }
 
-        h1 {
-            color: #1F3A8A;
-            margin-bottom: 8px;
+        .back {
+            display: inline-block;
+            color: #1E3A8A;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 20px;
         }
 
-        .subtitle {
-            color: #64748b;
-            margin-bottom: 25px;
+        .back:hover {
+            color: #E11D48;
+        }
+
+        .header {
+            margin-bottom: 28px;
+            padding-bottom: 22px;
+            border-bottom: 2px solid #FBCFE8;
+        }
+
+        .header-label {
+            display: inline-block;
+            background: #FFE4E6;
+            color: #E11D48;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-size: 29px;
+            color: #1E3A8A;
+            margin-bottom: 9px;
+        }
+
+        .header p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .card {
             background: white;
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            padding: 25px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(15,23,42,0.05);
+            border: 1px solid #E2E8F0;
         }
 
-        h2 {
-            color: #1F3A8A;
-            font-size: 18px;
+        .card-heading {
+            border-left: 5px solid #E11D48;
+            padding-left: 13px;
             margin-bottom: 18px;
+        }
+
+        .card-heading h2 {
+            color: #1E3A8A;
+            font-size: 18px;
         }
 
         .row {
             display: grid;
-            grid-template-columns: 220px 1fr;
+            grid-template-columns: 220px minmax(0, 1fr);
             gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 14px;
+            padding: 13px 0;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
         }
 
         .row:last-child {
@@ -62,7 +101,7 @@
         }
 
         .label {
-            color: #64748b;
+            color: #64748B;
         }
 
         .value {
@@ -74,67 +113,79 @@
             display: inline-block;
             padding: 5px 10px;
             border-radius: 20px;
-            background: #e2e8f0;
-            font-size: 12px;
+            background: #E2E8F0;
+            color: #334155;
+            font-size: 11px;
+            font-weight: bold;
         }
 
-        .success {
-            background: #dcfce7;
+        .status.success {
+            background: #DCFCE7;
             color: #166534;
         }
 
-        .pending {
-            background: #fef3c7;
-            color: #92400e;
+        .status.pending {
+            background: #FEF3C7;
+            color: #92400E;
         }
 
-        .late, .expire {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .back {
-            display: inline-block;
-            background: #1F3A8A;
-            color: white;
-            text-decoration: none;
-            padding: 11px 16px;
-            border-radius: 7px;
-            margin-bottom: 20px;
-            font-size: 14px;
+        .status.late,
+        .status.expire {
+            background: #FEE2E2;
+            color: #991B1B;
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 15px;
+            .main {
+                margin-left: 0;
+                padding: 20px 14px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .card {
+                padding: 18px;
             }
 
             .row {
                 grid-template-columns: 1fr;
-                gap: 5px;
+                gap: 6px;
             }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
 
-    <a href="{{ route('admin.pembayaran.index') }}" class="back">
-        Kembali ke Data Pembayaran
+@include('admin.partials.sidebar')
+
+<main class="main">
+
+    <a
+        href="{{ route('admin.pembayaran.event', $pembayaran->pemesanan->event_id) }}"
+        class="back"
+    >
+        ← Kembali ke Pembayaran Acara
     </a>
 
-    <h1>Detail Pembayaran</h1>
-    <p class="subtitle">
-        Informasi transaksi pembayaran EventSpace.
-    </p>
+    <header class="header">
+        <div class="header-label">TRANSAKSI EVENTSPACE</div>
+        <h1>Detail Pembayaran</h1>
+        <p>
+            Informasi lengkap transaksi pembayaran peserta EventSpace.
+        </p>
+    </header>
 
-    <div class="card">
-        <h2>Informasi Transaksi</h2>
+    <section class="card">
+        <div class="card-heading">
+            <h2>Informasi Transaksi</h2>
+        </div>
 
         <div class="row">
             <div class="label">ID Transaksi Midtrans</div>
-            <div class="value">{{ $pembayaran->order_id_midtrans }}</div>
+            <div class="value">{{ $pembayaran->order_id_midtrans ?? '-' }}</div>
         </div>
 
         <div class="row">
@@ -150,15 +201,15 @@
         <div class="row">
             <div class="label">Jumlah Pembayaran</div>
             <div class="value">
-                Rp{{ number_format($pembayaran->jumlah_pembayaran, 0, ',', '.') }}
+                Rp{{ number_format($pembayaran->jumlah_pembayaran ?? 0, 0, ',', '.') }}
             </div>
         </div>
 
         <div class="row">
             <div class="label">Status Pembayaran</div>
             <div class="value">
-                <span class="status {{ $pembayaran->status_pembayaran }}">
-                    {{ ucfirst($pembayaran->status_pembayaran) }}
+                <span class="status {{ strtolower($pembayaran->status_pembayaran ?? '') }}">
+                    {{ ucfirst($pembayaran->status_pembayaran ?? '-') }}
                 </span>
             </div>
         </div>
@@ -172,14 +223,16 @@
             <div class="label">Waktu Pembayaran</div>
             <div class="value">
                 {{ $pembayaran->waktu_pembayaran
-                    ? $pembayaran->waktu_pembayaran->format('d-m-Y H:i:s')
+                    ? waktuWib($pembayaran->waktu_pembayaran, 'd-m-Y H:i:s')
                     : '-' }}
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="card">
-        <h2>Informasi Pemesanan</h2>
+    <section class="card">
+        <div class="card-heading">
+            <h2>Informasi Pemesanan</h2>
+        </div>
 
         <div class="row">
             <div class="label">Kode Pemesanan</div>
@@ -222,14 +275,18 @@
                 {{ ucfirst($pembayaran->pemesanan->status ?? '-') }}
             </div>
         </div>
-    </div>
+    </section>
 
-    <div class="card">
-        <h2>Informasi Refund</h2>
+    <section class="card">
+        <div class="card-heading">
+            <h2>Informasi Refund</h2>
+        </div>
 
         <div class="row">
             <div class="label">Refund ID Midtrans</div>
-            <div class="value">{{ $pembayaran->refund_id_midtrans ?? '-' }}</div>
+            <div class="value">
+                {{ $pembayaran->refund_id_midtrans ?? '-' }}
+            </div>
         </div>
 
         <div class="row">
@@ -250,12 +307,13 @@
             <div class="label">Waktu Refund</div>
             <div class="value">
                 {{ $pembayaran->waktu_refund
-                    ? $pembayaran->waktu_refund->format('d-m-Y H:i:s')
+                    ? waktuWib($pembayaran->waktu_refund, 'd-m-Y H:i:s')
                     : '-' }}
             </div>
         </div>
-    </div>
+    </section>
 
-</div>
+</main>
+
 </body>
 </html>

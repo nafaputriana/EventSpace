@@ -213,32 +213,7 @@
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">EventSpace</div>
-
-    <nav class="menu">
-        <div class="menu-title">Menu Utama</div>
-
-        <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-        <a href="{{ route('admin.event.index') }}">Kelola Acara</a>
-        <a href="{{ route('admin.kategori.index') }}">Kategori Acara</a>
-        <a href="{{ route('admin.jenis-tiket.index') }}" class="active">Jenis Tiket</a>
-
-        <div class="menu-title">Transaksi</div>
-        <a href="{{ route('admin.pemesanan.index') }}">Data Pemesanan</a>
-        <a href="{{ route('admin.pembayaran.index') }}">Data Pembayaran</a>
-        <a href="{{ route('admin.tiket.index') }}">Data Tiket</a>
-        <a href="#">Laporan</a>
-
-        <div class="menu-title">Pengaturan</div>
-        <a href="{{ route('admin.pengguna.index') }}">Data Peserta</a>
-    </nav>
-
-    <form action="{{ route('logout') }}" method="POST" class="logout">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
-</aside>
+@include('admin.partials.sidebar')
 
 <main class="main">
 

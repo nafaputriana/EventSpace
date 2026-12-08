@@ -297,7 +297,7 @@ class PemesananController extends Controller
                 'item_details' => $dataPemesanan['item_details'],
                 'customer_details' => $dataPemesanan['customer_details'],
                 'enabled_payments' => [
-                    'qris',
+                    'other_qris',
                 ],
                 'expiry' => [
                     'start_time' => $dataPemesanan['waktu_mulai']->format('Y-m-d H:i:s O'),
@@ -382,4 +382,5 @@ class PemesananController extends Controller
                 ]);
         }
     }
+
 }

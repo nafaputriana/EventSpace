@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Kategori;
 use Illuminate\Http\Request;
 
 class PengunjungEventController extends Controller
@@ -11,17 +12,40 @@ class PengunjungEventController extends Controller
     {
         $query = Event::with('kategori')
             ->where('status', 'published')
-            ->whereDate('tanggal_event', '>=', now()->toDateString());
+            ->whereDate(
+                'tanggal_event',
+                '>=',
+                now('Asia/Jakarta')->toDateString()
+            );
 
-        if ($request->filled('search')) {
-            $query->where('nama_event', 'like', '%' . $request->search . '%');
+        // PENCARIAN NAMA ACARA
+        $search = trim($request->query('search', ''));
+
+        if ($search !== '') {
+            $query->where('nama_event', 'like', '%' . $search . '%');
         }
 
+        // FILTER KATEGORI
+        $kategoriId = $request->query('kategori_id', '');
+
+        if ($kategoriId !== '') {
+            $query->where('kategori_id', $kategoriId);
+        }
+
+        // DAFTAR ACARA
         $events = $query->orderBy('tanggal_event')
             ->paginate(9)
             ->withQueryString();
 
-        return view('event.index', compact('events'));
+        // DAFTAR KATEGORI UNTUK FILTER
+        $daftarKategori = Kategori::orderBy('nama_kategori')->get();
+
+        return view('event.index', compact(
+            'events',
+            'daftarKategori',
+            'search',
+            'kategoriId'
+        ));
     }
 
     public function detail($id)
@@ -32,6 +56,11 @@ class PengunjungEventController extends Controller
             'jenisTiket',
         ])
             ->where('status', 'published')
+            ->whereDate(
+                'tanggal_event',
+                '>=',
+                now('Asia/Jakarta')->toDateString()
+            )
             ->findOrFail($id);
 
         return view('event.detail', compact('event'));
